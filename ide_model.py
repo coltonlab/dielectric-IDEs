@@ -7,9 +7,9 @@ film's dielectric function from a measured capacitance.
 
 This is the model of Section 3.2 of
 
-    C. E. McClure, K. R. Hansen, C. M. Shirley, C. Lindsay, L. Whittaker-Brooks, J. S. Colton,
-    "Measuring Dielectric Functions of Thin Films Using Interdigitated Electrodes, with
-    Application to Metal Halide Perovskites" (2026).
+    J. S. Colton, C. E. McClure, K. R. Hansen, C. M. Shirley, C. Lindsay, M. A. Parker,
+    L. Whittaker-Brooks, "Measuring Dielectric Functions of Thin Films Using Interdigitated
+    Electrodes, with Application to Metal Halide Perovskites" (2026).
 
 Equation numbers in the comments refer to that paper.
 

@@ -76,9 +76,6 @@ Timing of the paper's analysis:
   evaluations of the capacitance, times one capacitance with each direct method, and estimates the
   extraction time of each method. Writes `results/core_extraction.txt`.
 - `table_s1.py`: Table S1 from `results/core_extraction.txt` and `results/benchmark_results.csv`.
-- `whole_analysis_timing.py`: a broader count (not used in the paper): the model's work in
-  `reproduce_paper.py`, `uncertainty.py --paper` and `kramers_kronig.py --paper` together, run on a
-  temporary copy of the repository. Writes `results/whole_analysis.txt`.
 
 Supporting files:
 
@@ -201,6 +198,9 @@ The commands below use `py`, the Python launcher on Windows; elsewhere use `pyth
 
 ## Checks of fem2d.py
 
+The tests of Table S2 of the paper (Supplemental Section S10) are in `../fem_checks/`. The checks below are
+those made while building the benchmarks.
+
 1. **Independent re-implementation.** `fem_tensor.py` reproduces fem2d.py's S to 1.5e-11 on the same
    meshes, and its potentials to 3e-11.
    - Its element matrices come from Gauss quadrature of the shape functions, not from fem2d's
@@ -240,8 +240,6 @@ Measured on our desktop PC (Intel Core Ultra 7 265, one core):
   the earlier name of the meshes of Supplemental Section S4. Evaluation counts can differ slightly on
   another computer, because the root finders' iterations depend on rounding: in a Linux cloud machine
   the extraction took 9,924 real and 10,914 complex evaluations instead of 9,935 and 10,893.
-- `whole_analysis.txt`, `whole_analysis_log.txt` (22 Nov 2026): the broader count of
-  `whole_analysis_timing.py`.
 - `summary.txt`, `benchmark_comparison.png` and `.pdf`: made by `plot_benchmarks.py` from
   `benchmark_results.csv` (newest row of each rung).
 - `Fig_S3_benchmarks.png` and `.pdf`: Supplemental Fig. S3, made by `fig_s3.py`.

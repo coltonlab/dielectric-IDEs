@@ -3,7 +3,7 @@ fem3d_end_correction.py   (advanced)
 =====================================
 
 Three-dimensional finite-element calculation of the capacitance added by the finger tips and bus
-bars, which the 2D model leaves out (Supplemental Section S4 of McClure et al. 2026).  This is how the rule
+bars, which the 2D model leaves out (Supplemental Section S4 of Colton et al. 2026).  This is how the rule
 N_eff = N - 1/2 + N a / L of Sec. 3.2.2 was obtained.  You need it only if your electrodes differ
 substantially from ours and you want to check that rule for them.
 
@@ -258,7 +258,7 @@ def paper():
 
 
 def main(argv=None):
-    q = argparse.ArgumentParser(description='3D end correction of the IDE capacitance (Supplemental Section S4 of McClure et al. 2026).')
+    q = argparse.ArgumentParser(description='3D end correction of the IDE capacitance (Supplemental Section S4 of Colton et al. 2026).')
     q.add_argument('--paper', action='store_true', help='bare substrate and all film types of the paper')
     q.add_argument('--thickness-nm', type=float, help='film thickness (nm); omit for the bare substrate')
     q.add_argument('--eps-film', type=float, default=10.0, help='film dielectric constant')

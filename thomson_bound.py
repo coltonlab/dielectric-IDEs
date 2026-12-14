@@ -3,7 +3,7 @@ thomson_bound.py
 ================
 
 A rigorous LOWER bound on the capacitance of the IDE from Thomson's principle, and the checks of
-the paper that use it (Sec. 3.2.6 and Supplemental Section S6 of McClure et al. 2026).
+the paper that use it (Sec. 3.2.6 and Supplemental Section S6 of Colton et al. 2026).
 
     python thomson_bound.py --paper      (every number of Sec. 3.2.6 and Section S6; a few seconds)
     python thomson_bound.py --eps-film 47 --eps-sub 4.52 --thickness-nm 437.8
@@ -283,7 +283,7 @@ def paper():
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Thomson lower bound on the IDE capacitance (Sec. 3.2.6 and "
-                                            "Supplemental Section S6 of McClure et al. 2026).")
+                                            "Supplemental Section S6 of Colton et al. 2026).")
     p.add_argument('--paper', action='store_true', help='reproduce the numbers of Sec. 3.2.6 and Section S6')
     p.add_argument('--eps-film', type=float, default=47.0, help='film dielectric constant (default 47)')
     p.add_argument('--eps-sub', type=float, default=4.52, help='substrate dielectric constant (default 4.52)')

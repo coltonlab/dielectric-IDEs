@@ -3,7 +3,7 @@ kramers_kronig.py
 =================
 
 Imaginary part eps_i(f) of the dielectric function from the measured real part eps_r(f), by a
-Kramers-Kronig (KK) constrained fit (Supplemental Section S8 of McClure et al. 2026, after A. B. Kuzmenko,
+Kramers-Kronig (KK) constrained fit (Supplemental Section S8 of Colton et al. 2026, after A. B. Kuzmenko,
 Rev. Sci. Instrum. 76, 083108 (2005)).
 
     python kramers_kronig.py --input MAPI_s1.csv --out MAPI_s1_kk.csv --plot
@@ -233,7 +233,7 @@ def paper(only=None):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Kramers-Kronig analysis: eps_i from eps_r (Supplemental Section S8 of McClure et al. 2026).')
+    p = argparse.ArgumentParser(description='Kramers-Kronig analysis: eps_i from eps_r (Supplemental Section S8 of Colton et al. 2026).')
     p.add_argument('--paper', action='store_true', help='analyze all films of the paper')
     p.add_argument('--only', help='with --paper: comma-separated sample labels to analyze (e.g. "MAPI s1,PEPI s8")')
     p.add_argument('--input', help='CSV with columns f_Hz and eps_r (e.g. written by extract_permittivity.py)')

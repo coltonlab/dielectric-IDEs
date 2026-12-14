@@ -2,7 +2,7 @@
 reproduce_paper.py
 ==================
 
-Recompute the dielectric constants reported in McClure et al. (2026) from the raw data in data/,
+Recompute the dielectric constants reported in Colton et al. (2026) from the raw data in data/,
 and compare them with the values printed in the paper.
 
     python reproduce_paper.py            (takes about 10 seconds)

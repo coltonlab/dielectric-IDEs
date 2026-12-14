@@ -28,7 +28,7 @@ WHAT THE SCRIPT DOES
    is identical to what extract_permittivity.extract() gives.
 3. estimates each method:  (geometries) x setup + (real evaluations) x (one real S)
                                                 + (complex evaluations) x (one complex S),
-   one mesh per distinct (electrodes, film thickness), as whole_analysis_timing.py does.
+   one mesh per distinct (electrodes, film thickness).
 
 Run (in this folder):   py core_extraction_timing.py        (under a minute)
 Output: printed, and written to results\core_extraction.txt.
@@ -71,12 +71,54 @@ def ft_S_any(cell, eps_film, eps_sub, form):
     return 4.0 / np.pi * W if form == 'primal' else 4.0 / np.pi / W
 
 
+# the benchmark rungs at the model's accuracy (results/summary.txt)
+FEM2D_RUNG = dict(hc_um=bc.T_E / 32, growth=0.06)            # fem2d.py: h_c = t_e/32, growth 0.06
+BIQ_LABEL = 'coarse: g 0.6, hc t_e/4, caps 6/4'               # fem_tensor.py, p = 2
+
+
+def one_S_times(im, fem2d):
+    """Setup and each further S (real and complex) on the benchmark problem for three methods: the model,
+    the biquadratic FEM on its tuned mesh and fem2d.py on the meshes of Supplemental Section S4 (t_e/32).
+    Returns a list of dicts.  Medians of repeats, as in the benchmark scripts."""
+    import fem_tensor as ft
+    import bench_fem_quadratic as bfq
+    g = im.IDEGeometry(s_um=bc.S_GAP, w_um=bc.W_FINGER, te_um=bc.T_E)
+    rows = []
+
+    # the model (bench_model.py: setup median of 21, S median of 101)
+    model, t_setup = bc.median_time(lambda: im.IDEModel(g), 21)
+    model.S(E, Q, bc.T_P)                                           # (stores any modes it needs)
+    S_r, t_r = bc.median_time(lambda: model.S(E, Q, bc.T_P), 101)
+    S_c, t_c = bc.median_time(lambda: model.S(EC, QC, bc.T_P), 101)
+    S_0 = model.S(E + 0j, Q + 0j, bc.T_P)
+    rows.append(dict(method='model (ide_model.py), default settings', nodes=len(model.x), setup=t_setup,
+                     real=t_r, complex=t_c, S=S_r, S_cx=S_c, check=abs(S_0 / S_r - 1)))
+
+    # the biquadratic FEM (bench_fem_quadratic.py: medians of 7 or 21)
+    params = dict(bfq.RUNGS)[BIQ_LABEL]
+    cell, t_setup = bc.median_time(lambda: ft.QuarterCell(**params, **bfq.GEOM), 7)
+    S_r, t_r = bc.median_time(lambda: cell.S(E, Q, 'primal'), 21)
+    S_c, t_c = bc.median_time(lambda: ft_S_any(cell, EC, QC, 'primal'), 21)
+    S_0 = ft_S_any(cell, E + 0j, Q + 0j, 'primal')
+    rows.append(dict(method=f'FEM biquadratic, {BIQ_LABEL}', nodes=cell.n_nodes, setup=t_setup,
+                     real=t_r, complex=t_c, S=S_r, S_cx=S_c, check=abs(S_0 / S_r - 1)))
+    del cell
+
+    # fem2d.py (bench_fem2d.py: setup once, solve median of 3; here setup median of 3 as well)
+    fem, t_setup = bc.median_time(lambda: fem2d.FEM2D(g, bc.T_P, **FEM2D_RUNG), 3)
+    S_r, t_r = bc.median_time(lambda: fem.S(E, Q), 3)
+    S_c, t_c = bc.median_time(lambda: fem.S(EC, QC), 3)
+    S_0 = fem.S(E + 0j, Q + 0j)
+    rows.append(dict(method='fem2d.py, h_c = t_e/32, growth 0.06', nodes=fem.n_nodes, setup=t_setup,
+                     real=t_r, complex=t_c, S=S_r, S_cx=S_c, check=abs(S_0 / S_r - 1)))
+    return rows
+
+
 def method_times(im, fem2d):
     """Setup, one real S and one complex S for the six direct methods.  Returns a list of dicts."""
-    import whole_analysis_timing as wat
     import fem_tensor as ft
     import scipy.sparse.linalg as spla
-    rows = wat.one_S_times(im, fem2d)               # model, biquadratic FEM, fem2d.py t_e/32
+    rows = one_S_times(im, fem2d)                   # model, biquadratic FEM, fem2d.py t_e/32
     model, biq, appc = rows
     model['label'], biq['label'], appc['label'] = ('Our model', 'FEM, biquadratic, tuned mesh',
                                                    'FEM, bilinear, meshes of Section S4 (t_e/32)')

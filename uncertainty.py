@@ -3,7 +3,7 @@ uncertainty.py
 ==============
 
 Uncertainty of a film's dielectric constant eps_r, item by item, at every frequency (Sec. 5.1 of
-McClure et al. 2026).
+Colton et al. 2026).
 
     python uncertainty.py --blank data/blank_main_batch.csv \
         --film data/MAPbI3_s1.csv --thickness-nm 437.8 --out MAPI_s1_unc.csv
@@ -156,7 +156,7 @@ def paper(dt_nm=20.0):
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='Uncertainty budget of eps_r (Sec. 5.1 of McClure et al. 2026).')
+    p = argparse.ArgumentParser(description='Uncertainty budget of eps_r (Sec. 5.1 of Colton et al. 2026).')
     p.add_argument('--paper', action='store_true', help='reproduce the uncertainties of the paper')
     p.add_argument('--blank', help='data file of the blank IDE')
     p.add_argument('--film', help='data file of the IDE with the film')

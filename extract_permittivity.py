@@ -291,7 +291,7 @@ def plot_results(path_png, res, title=''):
 # --------------------------------------------------------------------------------------------
 def main(argv=None):
     p = argparse.ArgumentParser(description='Dielectric function of a thin film on interdigitated electrodes '
-                                            '(McClure et al. 2026). See the top of this file for examples.')
+                                            '(Colton et al. 2026). See the top of this file for examples.')
     p.add_argument('--blank', required=True, help='data file of the blank IDE (bare substrate)')
     p.add_argument('--film', help='data file of the IDE with the film; omit to compute only the substrate')
     p.add_argument('--thickness-nm', type=float, help='film thickness in nm, measured from the substrate surface')

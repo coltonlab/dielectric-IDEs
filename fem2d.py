@@ -3,7 +3,7 @@ fem2d.py
 ========
 
 Two-dimensional finite-element (FEM) calculation of the IDE capacitance, used in the paper to check
-the model of ide_model.py (Sec. 4.1 and Supplemental Section S4 of McClure et al. 2026).
+the model of ide_model.py (Sec. 4.1 and Supplemental Section S4 of Colton et al. 2026).
 
 The FEM solves the electrostatics problem  div( eps grad V ) = 0  directly on a mesh, with no
 assumption about the in-plane potential, so comparing it with the model tests the model's
@@ -185,7 +185,7 @@ def paper():
 
 
 def main(argv=None):
-    p = argparse.ArgumentParser(description='2D finite-element check of the IDE model (Supplemental Section S4 of McClure et al. 2026).')
+    p = argparse.ArgumentParser(description='2D finite-element check of the IDE model (Supplemental Section S4 of Colton et al. 2026).')
     p.add_argument('--paper', action='store_true', help='reproduce Sec. 4.1 and Supplemental Sections S9 and S10')
     p.add_argument('--eps-film', type=float, default=47.0, help='film dielectric constant (default 47)')
     p.add_argument('--eps-sub', type=float, default=4.53, help='substrate dielectric constant (default 4.53)')

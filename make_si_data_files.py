@@ -2,7 +2,7 @@
 make_si_data_files.py
 =====================
 
-Write the data files of Supplemental Section S11 of McClure et al. (2026), one per compound:
+Write the data files of Supplemental Section S11 of Colton et al. (2026), one per compound:
 
     S11_data_MAPbI3.csv, S11_data_PEA2PbI4.csv, S11_data_BA2PbI4.csv, S11_data_HA2PbI4.csv,
     S11_data_PEA2PbBr4.csv, S11_data_PEA2PbCl4.csv
