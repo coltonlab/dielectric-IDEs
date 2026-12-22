@@ -16,16 +16,18 @@ ide_model.py chooses, among its trial potentials, the one that minimizes the sto
 Dirichlet's principle its capacitance is an UPPER bound on the true capacitance (Sec. 3.2.5).
 Thomson's principle gives a LOWER bound: of all displacement fields D that have zero divergence
 between the conductors and carry the correct charge Q on each conductor, the true field stores the
-least energy U, so any such trial field gives C >= Q^2 / (2 U).
+least energy U, so any such trial field gives C >= Q^2 / (2 U).  Both principles hold for real,
+positive dielectric constants.
 
 The paper uses two inequalities (Sec. 3.2.6):
     C(our electrodes) >= C(infinitely thin electrodes, t_e = 0) >= C_Thomson(t_e = 0).
 The first holds because every potential that is admissible for thick electrodes is also admissible
 for thin ones.  The second is Thomson's principle, applied to the thin-electrode geometry, where the
-trial field can be computed exactly.  This script computes C_Thomson(t_e = 0) and compares it with
-our model evaluated at t_e = 0 (an upper bound on the same capacitance).  The two agree to within
-1.5 parts in 10^5 for every film and frequency of the paper, so the paper uses our model at t_e = 0
-as the lower bound.
+trial field can be computed exactly.  This script computes C_Thomson(t_e = 0), the rigorous lower
+bound that the paper uses, and compares it with our model evaluated at t_e = 0.  Our model at
+t_e = 0 is not itself a rigorous lower bound for our electrodes, because it is an upper bound on the
+capacitance of the infinitely thin ones; but the two agree to within 1.5 parts in 10^5 for every
+film and frequency of the paper.
 
 
 THE TRIAL FIELD (Section S6)
@@ -78,12 +80,13 @@ WHAT --paper PRINTS (each next to the value printed in the paper)
     bound shrinks several-fold (Section S6: most of the remaining difference comes from the
     discretization of f(x) in our model).
 (e) At 9.67 MHz, how far the upper bound (our model with t_e = 115 nm) lies above the lower bound
-    (our model with t_e = 0), S_upper / S_lower - 1 (Sec. 3.2.6: 0.25% for the blank substrate,
-    0.28% to 0.43% for the perovskite films).  This is also the largest possible error of our model
-    relative to the true capacitance.  How far the lower bound lies below the upper bound,
+    (the Thomson value for t_e = 0), S_upper / S_lower - 1 (Sec. 3.2.6: 0.25% for the blank
+    substrate, 0.28% to 0.43% for the perovskite films).  This is also the largest possible error of
+    our model relative to the true capacitance.  How far the lower bound lies below the upper bound,
     1 - S_lower / S_upper, is printed in brackets (it differs in the third digit).
 (f) The range of eps_P at 9.67 MHz that the two bounds alone allow, given the measured blank and
-    film capacitances (Sec. 3.2.6: a few percent for most films, about 10% for PEA2PbCl4).
+    film capacitances: a few percent for most films, about 10% for PEA2PbCl4.  (Sec. 3.2.6 says
+    that the bounds are less tight for eps_P than for the capacitance, without these numbers.)
 
 Requires the files written by reproduce_paper.py (results/*.csv, included in the repository).
 """
@@ -244,7 +247,7 @@ def paper():
     print('    (Section S6: most of the remaining difference in (b) comes from the discretization of f(x))')
 
     # (e) and (f) at 9.67 MHz
-    print('\n(e) At 9.67 MHz: how far the upper bound (our model, t_e = 115 nm) lies above the lower bound (our model,')
+    print('\n(e) At 9.67 MHz: how far the upper bound (our model, t_e = 115 nm) lies above the lower bound (the Thomson value,')
     print('    t_e = 0), S_upper / S_lower - 1 (in brackets: how far the lower bound lies below the upper, 1 - S_lower / S_upper)')
     print('    (Sec. 3.2.6: 0.25% for the blank substrate, 0.28% to 0.43% for the films)')
     q9 = {}
@@ -252,7 +255,7 @@ def paper():
         rows = _rows(os.path.join(RESULTS, 'quartz_%s_batch.csv' % b))
         j = _nearest([float(r['f_Hz']) for r in rows], 9.67e6)
         q = q9[b] = float(rows[j]['eps_substrate'])
-        up, lo = model[b].S(1.0, q, te), model0[b].S(1.0, q, 0.0)
+        up, lo = model[b].S(1.0, q, te), bound[b].S(1.0, q, 0.0)
         print(f'    blank ({b} batch), eps_Q = {q:.3f}: {100 * (up / lo - 1):.3f}%  ({100 * (1 - lo / up):.3f}%)')
     film_gaps, brackets = [], []
     for r in samples:
@@ -260,7 +263,7 @@ def paper():
         rows = _rows(os.path.join(RESULTS, r['label'].replace(' ', '_') + '.csv'))
         j = _nearest([float(x['f_Hz']) for x in rows], 9.67e6)
         q, e = float(rows[j]['eps_substrate']), float(rows[j]['eps_r'])   # Cp alone at 9.67 MHz
-        up, lo = model[b].S(e, q, tp), model0[b].S(e, q, tp)
+        up, lo = model[b].S(e, q, tp), bound[b].S(e, q, tp)
         film_gaps.append(up / lo - 1)
         # (f) The measured capacitances are those our model gives for the extracted (q, e).  The true
         # capacitance lies between the two bounds, for the blank and for the film.  The largest eps_Q
@@ -269,14 +272,14 @@ def paper():
         # capacitance; the largest eps_P is where the LOWER bound, with the smallest eps_Q (the
         # extracted one, from the upper bound), reaches it.
         Sb, Sf = model[b].S(1.0, q, te), up
-        q_hi = brentq(lambda x: model0[b].S(1.0, x, 0.0) - Sb, q, 1.5 * q, xtol=1e-12)
+        q_hi = brentq(lambda x: bound[b].S(1.0, x, 0.0) - Sb, q, 1.5 * q, xtol=1e-12)
         e_lo = brentq(lambda x: model[b].S(x, q_hi, tp) - Sf, 1.0001, e, xtol=1e-10)
-        e_hi = brentq(lambda x: model0[b].S(x, q, tp) - Sf, e, 2.0 * e, xtol=1e-10)
+        e_hi = brentq(lambda x: bound[b].S(x, q, tp) - Sf, e, 2.0 * e, xtol=1e-10)
         brackets.append((r['label'], r['compound'], e, 100 * (e_lo / e - 1), 100 * (e_hi / e - 1)))
         print(f'    {r["label"]:12s} eps_r = {e:6.2f}: {100 * film_gaps[-1]:.3f}%  ({100 * (1 - lo / up):.3f}%)')
     print(f'    films: {100 * min(film_gaps):.2f}% to {100 * max(film_gaps):.2f}%')
     print('\n(f) Range of eps_P at 9.67 MHz allowed by the two bounds alone, in percent of the extracted eps_r')
-    print('    (Sec. 3.2.6: a few percent for most films, about 10% for PEA2PbCl4)')
+    print('    (a few percent for most films, about 10% for PEA2PbCl4; the paper does not give these numbers)')
     for label, comp, e, lo_pct, hi_pct in brackets:
         print(f'    {label:12s} {comp:10s} eps_r = {e:6.2f}:  {lo_pct:+5.1f}% .. {hi_pct:+5.1f}%   (width {hi_pct - lo_pct:4.1f}%)')
 
